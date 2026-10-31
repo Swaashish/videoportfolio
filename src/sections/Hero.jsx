@@ -1,9 +1,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
-import AnimatedCounter from "../components/AnimatedCounter";
 import Button from "../components/Button";
-import { words } from "../constants";
 import HeroExperience from "../components/models/hero_models/HeroExperience";
 
 const Hero = () => {
@@ -11,7 +9,13 @@ const Hero = () => {
     gsap.fromTo(
       ".hero-text h1",
       { y: 50, opacity: 0 },
-      { y: 0, opacity: 1, stagger: 0.2, duration: 1, ease: "power2.inOut" }
+      {
+        y: 0,
+        opacity: 1,
+        stagger: 0.2,
+        duration: 1,
+        ease: "power2.inOut",
+      }
     );
   });
 
@@ -22,56 +26,46 @@ const Hero = () => {
       </div>
 
       <div className="hero-layout">
-        {/* LEFT: Hero Content */}
         <header className="flex flex-col justify-center md:w-full w-screen md:px-20 px-5">
           <div className="flex flex-col gap-7">
             <div className="hero-text">
-              <h1>
-                Shaping
-                <span className="slide">
-                  <span className="wrapper">
-                    {words.map((word, index) => (
-                      <span
-                        key={index}
-                        className="flex items-center md:gap-3 gap-1 pb-2"
-                      >
-                        <img
-                          src={word.imgPath}
-                          alt="person"
-                          className="xl:size-12 md:size-10 size-7 md:p-2 p-1 rounded-full bg-white-50"
-                        />
-                        <span>{word.text}</span>
-                      </span>
-                    ))}
-                  </span>
-                </span>
-              </h1>
-              <h1>into Real Projects</h1>
-              <h1>that Deliver Results</h1>
+              <h1>I EDIT.</h1>
+              <h1>I CREATE.</h1>
+              <h1>I TELL STORIES.</h1>
+
+              <h2 className="text-white-50 text-xl md:text-2xl mt-5">
+                Video Editor & Thumbnail Designer
+              </h2>
             </div>
 
-            <p className="text-white-50 md:text-xl relative z-10 pointer-events-none">
-              Hi, I’m Adrian, a developer based in Croatia with a passion for
-              code.
+            <p className="text-white-50 md:text-xl relative z-10 max-w-xl">
+              Turning raw footage into engaging visual stories
+              through creative editing, storytelling and impactful designs.
             </p>
 
-            <Button
-              text="See My Work"
-              className="md:w-80 md:h-16 w-60 h-12"
-              id="counter"
-            />
+            <div className="flex flex-wrap gap-4">
+              <Button
+                text="Explore My Work"
+                className="md:w-64 md:h-16 w-52 h-12"
+                id="video-work"
+              />
+
+              <a
+                href="#contact"
+                className="flex items-center justify-center border border-white/40 rounded-full px-7 py-3 text-white hover:bg-white hover:text-black transition-all duration-300"
+              >
+                Let's Collaborate
+              </a>
+            </div>
           </div>
         </header>
 
-        {/* RIGHT: 3D Model or Visual */}
         <figure>
           <div className="hero-3d-layout">
             <HeroExperience />
           </div>
         </figure>
       </div>
-
-      <AnimatedCounter />
     </section>
   );
 };

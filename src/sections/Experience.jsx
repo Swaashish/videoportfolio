@@ -1,149 +1,171 @@
+import { useRef } from "react";
 import gsap from "gsap";
 import { useGSAP } from "@gsap/react";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
 
-import { expCards } from "../constants";
-import TitleHeader from "../components/TitleHeader";
-import GlowCard from "../components/GlowCard";
-
-gsap.registerPlugin(ScrollTrigger);
+const highlights = [
+  { number: "02+", label: "Years of Creativity" },
+  { number: "50+", label: "Creative Projects" },
+  { number: "04", label: "Creative Tools" },
+];
 
 const Experience = () => {
-  useGSAP(() => {
-    // Loop through each timeline card and animate them in
-    // as the user scrolls to each card
-    gsap.utils.toArray(".timeline-card").forEach((card) => {
-      // Animate the card coming in from the left
-      // and fade in
-      gsap.from(card, {
-        // Move the card in from the left
-        xPercent: -100,
-        // Make the card invisible at the start
-        opacity: 0,
-        // Set the origin of the animation to the left side of the card
-        transformOrigin: "left left",
-        // Animate over 1 second
-        duration: 1,
-        // Use a power2 ease-in-out curve
-        ease: "power2.inOut",
-        // Trigger the animation when the card is 80% of the way down the screen
-        scrollTrigger: {
-          // The card is the trigger element
-          trigger: card,
-          // Trigger the animation when the card is 80% down the screen
-          start: "top 80%",
-        },
-      });
-    });
+  const sectionRef = useRef(null);
 
-    // Animate the timeline height as the user scrolls
-    // from the top of the timeline to 70% down the screen
-    // The timeline height should scale down from 1 to 0
-    // as the user scrolls up the screen
-    gsap.to(".timeline", {
-      // Set the origin of the animation to the bottom of the timeline
-      transformOrigin: "bottom bottom",
-      // Animate the timeline height over 1 second
-      ease: "power1.inOut",
-      // Trigger the animation when the timeline is at the top of the screen
-      // and end it when the timeline is at 70% down the screen
-      scrollTrigger: {
-        trigger: ".timeline",
-        start: "top center",
-        end: "70% center",
-        // Update the animation as the user scrolls
-        onUpdate: (self) => {
-          // Scale the timeline height as the user scrolls
-          // from 1 to 0 as the user scrolls up the screen
-          gsap.to(".timeline", {
-            scaleY: 1 - self.progress,
-          });
-        },
-      },
-    });
+  useGSAP(
+    () => {
+      gsap.fromTo(
+        ".about-content",
+        { opacity: 0, y: 40 },
+        {
+          opacity: 1,
+          y: 0,
+          duration: 1,
+          stagger: 0.15,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+          },
+        }
+      );
 
-    // Loop through each expText element and animate them in
-    // as the user scrolls to each text element
-    gsap.utils.toArray(".expText").forEach((text) => {
-      // Animate the text opacity from 0 to 1
-      // and move it from the left to its final position
-      // over 1 second with a power2 ease-in-out curve
-      gsap.from(text, {
-        // Set the opacity of the text to 0
-        opacity: 0,
-        // Move the text from the left to its final position
-        // (xPercent: 0 means the text is at its final position)
-        xPercent: 0,
-        // Animate over 1 second
-        duration: 1,
-        // Use a power2 ease-in-out curve
-        ease: "power2.inOut",
-        // Trigger the animation when the text is 60% down the screen
-        scrollTrigger: {
-          // The text is the trigger element
-          trigger: text,
-          // Trigger the animation when the text is 60% down the screen
-          start: "top 60%",
-        },
-      });
-    }, "<"); // position parameter - insert at the start of the animation
-  }, []);
+      gsap.fromTo(
+        ".about-visual",
+        { opacity: 0, x: 50 },
+        {
+          opacity: 1,
+          x: 0,
+          duration: 1.2,
+          ease: "power3.out",
+          scrollTrigger: {
+            trigger: sectionRef.current,
+            start: "top 75%",
+          },
+        }
+      );
+    },
+    { scope: sectionRef }
+  );
 
   return (
     <section
-      id="experience"
-      className="flex-center md:mt-40 mt-20 section-padding xl:px-0"
+      id="about"
+      ref={sectionRef}
+      className="relative w-full px-5 md:px-10 lg:px-20 py-24 md:py-32"
     >
-      <div className="w-full h-full md:px-20 px-5">
-        <TitleHeader
-          title="Professional Work Experience"
-          sub="💼 My Career Overview"
-        />
-        <div className="mt-32 relative">
-          <div className="relative z-50 xl:space-y-32 space-y-10">
-            {expCards.map((card) => (
-              <div key={card.title} className="exp-card-wrapper">
-                <div className="xl:w-2/6">
-                  <GlowCard card={card}>
-                    <div>
-                      <img src={card.imgPath} alt="exp-img" />
-                    </div>
-                  </GlowCard>
+      <div className="max-w-7xl mx-auto">
+
+        <div className="mb-16">
+          <p className="text-lime-400 font-mono text-sm tracking-[0.3em] mb-5">
+            05 — THE PERSON BEHIND THE FRAME
+          </p>
+
+          <h2 className="text-white text-4xl md:text-6xl font-bold tracking-tight">
+            More Than
+            <span
+              className="ml-3 text-transparent"
+              style={{ WebkitTextStroke: "1px #ffffff" }}
+            >
+              Just Editing.
+            </span>
+          </h2>
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-14 lg:gap-20 items-center">
+
+          <div className="space-y-8">
+
+            <div className="about-content">
+              <p className="text-lime-400 text-xs font-mono tracking-[0.25em] mb-4">
+                HELLO, I'M ASHISH
+              </p>
+
+              <h3 className="text-white text-3xl md:text-5xl font-semibold leading-tight">
+                I turn ordinary footage into
+                <span className="text-lime-400"> extraordinary stories.</span>
+              </h3>
+            </div>
+
+            <p className="about-content text-white/50 text-base md:text-lg leading-relaxed">
+              I'm a video editor and thumbnail designer passionate about
+              creating visuals that capture attention and keep people watching.
+              I believe great editing isn't just about effects and transitions.
+              It's about storytelling, emotion, timing and detail.
+            </p>
+
+            <p className="about-content text-white/50 text-base md:text-lg leading-relaxed">
+              From cinematic sequences to engaging short-form content,
+              I enjoy transforming ideas into visual experiences that
+              connect with audiences.
+            </p>
+
+            <div className="about-content flex flex-wrap gap-3">
+              {["VIDEO EDITING", "STORYTELLING", "THUMBNAIL DESIGN", "CREATIVE THINKING"].map((skill) => (
+                <span
+                  key={skill}
+                  className="border border-white/10 rounded-full px-4 py-2 text-white/60 text-[10px] tracking-widest font-mono hover:border-lime-400 hover:text-lime-400 transition-all"
+                >
+                  {skill}
+                </span>
+              ))}
+            </div>
+
+            <div className="about-content grid grid-cols-3 gap-4 pt-8 border-t border-white/10">
+              {highlights.map((item) => (
+                <div key={item.label}>
+                  <h4 className="text-lime-400 text-3xl md:text-4xl font-bold">
+                    {item.number}
+                  </h4>
+
+                  <p className="text-white/40 text-[10px] md:text-xs mt-2 tracking-wider">
+                    {item.label}
+                  </p>
                 </div>
-                <div className="xl:w-4/6">
-                  <div className="flex items-start">
-                    <div className="timeline-wrapper">
-                      <div className="timeline" />
-                      <div className="gradient-line w-1 h-full" />
-                    </div>
-                    <div className="expText flex xl:gap-20 md:gap-10 gap-5 relative z-20">
-                      <div className="timeline-logo">
-                        <img src={card.logoPath} alt="logo" />
-                      </div>
-                      <div>
-                        <h1 className="font-semibold text-3xl">{card.title}</h1>
-                        <p className="my-5 text-white-50">
-                          🗓️&nbsp;{card.date}
-                        </p>
-                        <p className="text-[#839CB5] italic">
-                          Responsibilities
-                        </p>
-                        <ul className="list-disc ms-5 mt-5 flex flex-col gap-5 text-white-50">
-                          {card.responsibilities.map(
-                            (responsibility, index) => (
-                              <li key={index} className="text-lg">
-                                {responsibility}
-                              </li>
-                            )
-                          )}
-                        </ul>
-                      </div>
-                    </div>
-                  </div>
-                </div>
-              </div>
-            ))}
+              ))}
+            </div>
+
           </div>
+
+          <div className="about-visual relative">
+
+            <div className="relative aspect-[4/5] max-h-[550px] overflow-hidden rounded-2xl border border-white/10 bg-[#171717]">
+
+              <img
+                src="/images/about.jpg"
+                alt="Creative workspace"
+                className="w-full h-full object-cover opacity-70"
+              />
+
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-transparent to-transparent" />
+
+              <div className="absolute bottom-0 left-0 p-8">
+                <p className="text-lime-400 text-xs tracking-[0.3em] font-mono mb-3">
+                  THE CREATIVE MIND
+                </p>
+
+                <h3 className="text-white text-4xl md:text-5xl font-bold">
+                  ASHISH<span className="text-lime-400">.</span>
+                </h3>
+
+                <p className="text-white/60 mt-3 text-sm tracking-widest">
+                  VIDEO EDITOR & THUMBNAIL DESIGNER
+                </p>
+              </div>
+
+              <div className="absolute top-6 right-6 border border-white/20 rounded-full px-4 py-2 backdrop-blur-md">
+                <span className="text-white text-[10px] tracking-widest">
+                  AVAILABLE FOR PROJECTS
+                </span>
+              </div>
+
+            </div>
+
+            <div className="absolute -bottom-4 -left-4 w-24 h-24 border-l-2 border-b-2 border-lime-400/60 rounded-bl-xl pointer-events-none" />
+
+            <div className="absolute -top-4 -right-4 w-24 h-24 border-r-2 border-t-2 border-lime-400/60 rounded-tr-xl pointer-events-none" />
+
+          </div>
+
         </div>
       </div>
     </section>
