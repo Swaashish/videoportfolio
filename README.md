@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 <div align="center">
   <br />
     <a href="https://www.youtube.com/watch?v=E-fdPfRxkzQ" target="_blank">
@@ -95,11 +96,60 @@ cd 3d-portfolio
 **Installation**
 
 Install the project dependencies using npm:
+=======
+# videoportfolio
+this is a portfolio website made in rectjs for professionals of field video editing and thumbnail designer.
+
+# Video Editor Portfolio
+
+A modern, cinematic portfolio website designed for video editors and creative professionals to showcase their work, editing skills, projects and services.
+
+## ✨ Features
+
+* Modern and responsive design
+* Cinematic animations and transitions
+* Interactive 3D elements
+* GSAP-powered animations
+* Project showcase section
+* Skills and experience section
+* Contact form with EmailJS integration
+* Responsive layout for mobile, tablet and desktop
+
+## 🛠️ Tech Stack
+
+* React.js
+* Vite
+* Tailwind CSS
+* GSAP
+* Three.js
+* EmailJS
+
+## 📸 Preview
+
+Add your portfolio screenshots here.
+
+## 🚀 Getting Started
+
+### 1. Clone the repository
+
+```bash
+git clone YOUR_REPOSITORY_URL
+```
+
+### 2. Navigate to the project
+
+```bash
+cd YOUR_PROJECT_NAME
+```
+
+### 3. Install dependencies
+>>>>>>> 4094cbc22e575aad021004253ca129f9c2f391cc
 
 ```bash
 npm install
 ```
 
+<<<<<<< HEAD
 **Set Up Environment Variables**
 
 Create a new file named `.env` in the root of your project and add the following content:
@@ -113,11 +163,27 @@ VITE_APP_EMAILJS_PUBLIC_KEY=
 Replace the placeholder values with your actual **[EmailJS](https://www.emailjs.com/)** credentials.
 
 **Running the Project**
+=======
+### 4. Configure environment variables
+
+Create a `.env` file in the root directory.
+
+Add your EmailJS credentials:
+
+```env
+VITE_APP_EMAILJS_SERVICE_ID=your_service_id
+VITE_APP_EMAILJS_TEMPLATE_ID=your_template_id
+VITE_APP_EMAILJS_PUBLIC_KEY=your_public_key
+```
+
+### 5. Start the development server
+>>>>>>> 4094cbc22e575aad021004253ca129f9c2f391cc
 
 ```bash
 npm run dev
 ```
 
+<<<<<<< HEAD
 Open [http://localhost:5173](http://localhost:5173/) in your browser to view the project.
 
 
@@ -140,3 +206,37 @@ detailed explanations, cool features, and exercises to boost your skills. Give i
 <a href="https://beta.jsmastery.pro/" target="_blank">
   <img src="public/images/readme-bottom.png" alt="Project Banner">
 </a>
+=======
+Open the local URL displayed in your terminal.
+
+## 📁 Project Structure
+
+```text
+src/
+├── components/
+├── sections/
+├── models/
+├── assets/
+├── App.jsx
+└── main.jsx
+
+public/
+.env.example
+.gitignore
+package.json
+README.md
+```
+
+## 📩 Contact
+
+For project inquiries, customizations or licensing questions, get in touch through the portfolio contact form.
+
+## 📄 License
+
+All rights reserved.
+
+This repository is provided for viewing purposes only. Reproduction, redistribution, modification and commercial use require prior permission from the copyright owner.
+
+Third-party dependencies and assets remain subject to their respective licenses.
+
+>>>>>>> 4094cbc22e575aad021004253ca129f9c2f391cc
