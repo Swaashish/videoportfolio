@@ -5,48 +5,45 @@ import { ScrollTrigger } from "gsap/ScrollTrigger";
 
 gsap.registerPlugin(ScrollTrigger);
 
-// Replace image URLs with your Cloudinary image URLs
-const thumbnails = [
+// Automatically import all thumbnail images
+const thumbnailFiles = import.meta.glob(
+  "/src/asset/thumbnail/*.{png,jpg,jpeg,webp,avif}",
   {
-    id: 1,
-    title: "The Psychology of Success",
-    category: "MOTIVATION",
-    image: "https://images.unsplash.com/photo-1531297484001-80022131f5a1?w=1200&q=85",
-  },
-  {
-    id: 2,
-    title: "Explore the Unknown",
-    category: "TRAVEL",
-    image: "https://images.unsplash.com/photo-1470770841072-f978cf4d019e?w=1200&q=85",
-  },
-  {
-    id: 3,
-    title: "The Power of Discipline",
-    category: "SELF IMPROVEMENT",
-    image: "https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1200&q=85",
-  },
-  {
-    id: 4,
-    title: "A World Beyond Imagination",
-    category: "CINEMATIC",
-    image: "https://images.unsplash.com/photo-1464822759023-fed622ff2c3b?w=1200&q=85",
-  },
-  {
-    id: 5,
-    title: "Inside the Future of Technology",
-    category: "TECHNOLOGY",
-    image: "https://images.unsplash.com/photo-1518770660439-4636190af475?w=1200&q=85",
-  },
-  {
-    id: 6,
-    title: "Find Your Inner Strength",
-    category: "MOTIVATION",
-    image: "https://images.unsplash.com/photo-1500530855697-b586d89ba3ee?w=1200&q=85",
-  },
-];
+    eager: true,
+    query: "?url",
+    import: "default",
+  }
+);
+
+// Generate thumbnail data automatically
+const thumbnails = Object.entries(thumbnailFiles)
+  .map(([path, image]) => {
+    const filename = path.split("/").pop();
+    const name = filename.replace(/\.[^/.]+$/, "");
+
+    const parts = name.split(/[-_]/);
+
+    const category = parts[0]
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    const title = parts
+      .slice(1)
+      .join(" ")
+      .replace(/\b\w/g, (char) => char.toUpperCase());
+
+    return {
+      id: name,
+      title: title || category,
+      category,
+      image,
+    };
+  })
+  .sort((a, b) => a.category.localeCompare(b.category));
+
 
 const ThumbnailShowcase = () => {
   const [selectedImage, setSelectedImage] = useState(null);
+
   const sectionRef = useRef(null);
 
   // Close preview with Escape key
@@ -78,7 +75,10 @@ const ThumbnailShowcase = () => {
     () => {
       gsap.fromTo(
         ".thumbnail-card",
-        { y: 40, opacity: 0 },
+        {
+          y: 40,
+          opacity: 0,
+        },
         {
           y: 0,
           opacity: 1,
@@ -92,7 +92,11 @@ const ThumbnailShowcase = () => {
         }
       );
     },
-    { scope: sectionRef }
+    {
+      scope: sectionRef,
+      dependencies: [thumbnails.length],
+      revertOnUpdate: true,
+    }
   );
 
   return (
@@ -103,7 +107,7 @@ const ThumbnailShowcase = () => {
     >
       <div className="max-w-[1500px] mx-auto">
 
-        {/* Section heading */}
+        {/* Section Heading */}
         <div className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-12">
 
           <div>
@@ -115,7 +119,9 @@ const ThumbnailShowcase = () => {
               Click-worthy
               <span
                 className="ml-3 text-transparent"
-                style={{ WebkitTextStroke: "1px #ffffff" }}
+                style={{
+                  WebkitTextStroke: "1px #ffffff",
+                }}
               >
                 Visuals.
               </span>
@@ -128,63 +134,82 @@ const ThumbnailShowcase = () => {
 
         </div>
 
-        {/* Thumbnail grid */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* Empty State */}
+        {thumbnails.length === 0 ? (
+          <div className="border border-white/10 rounded-xl p-12 text-center">
+            <p className="text-white/50 font-mono text-sm">
+              No thumbnails found.
+            </p>
 
-          {thumbnails.map((thumbnail) => (
-            <button
-              type="button"
-              key={thumbnail.id}
-              className="thumbnail-card group text-left cursor-pointer"
-              onClick={() => setSelectedImage(thumbnail)}
-              aria-label={`Preview ${thumbnail.title}`}
-            >
+            <p className="text-white/30 text-xs mt-3">
+              Add images to src/assets/thumbnails/
+            </p>
+          </div>
+        ) : (
 
-              <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#191919]">
+          /* Thumbnail Grid */
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
 
-                <img
-                  src={thumbnail.image}
-                  alt={thumbnail.title}
-                  loading="lazy"
-                  className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
-                />
+            {thumbnails.map((thumbnail, index) => (
+              <button
+                type="button"
+                key={thumbnail.id}
+                className="thumbnail-card group text-left cursor-pointer"
+                onClick={() => setSelectedImage(thumbnail)}
+                aria-label={`Preview ${thumbnail.title}`}
+              >
 
-                <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300" />
+                <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#191919]">
 
-                <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-2 rounded-md">
-                  <span className="text-lime-400 text-[9px] font-mono tracking-widest">
-                    {thumbnail.category}
-                  </span>
+                  <img
+                    src={thumbnail.image}
+                    alt={thumbnail.title}
+                    loading="lazy"
+                    decoding="async"
+                    className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+                  />
+
+                  {/* Dark Overlay */}
+                  <div className="absolute inset-0 bg-black/20 group-hover:bg-black/40 transition-all duration-300" />
+
+                  {/* Category */}
+                  <div className="absolute top-3 left-3 bg-black/70 backdrop-blur-md px-3 py-2 rounded-md">
+                    <span className="text-lime-400 text-[9px] font-mono tracking-widest">
+                      {thumbnail.category}
+                    </span>
+                  </div>
+
+                  {/* Preview Icon */}
+                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                    <span className="w-12 h-12 rounded-full border border-white/60 bg-black/50 flex items-center justify-center text-white text-xl">
+                      ↗
+                    </span>
+                  </div>
+
                 </div>
 
-                <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                  <span className="w-12 h-12 rounded-full border border-white/60 bg-black/50 flex items-center justify-center text-white text-xl">
-                    ↗
+                {/* Thumbnail Information */}
+                <div className="flex justify-between items-center mt-3">
+
+                  <h3 className="text-white/80 text-sm md:text-base font-medium group-hover:text-lime-400 transition-colors">
+                    {thumbnail.title}
+                  </h3>
+
+                  <span className="text-white/30 font-mono text-xs">
+                    {String(index + 1).padStart(2, "0")}
                   </span>
+
                 </div>
 
-              </div>
+              </button>
+            ))}
 
-              <div className="flex justify-between items-center mt-3">
-
-                <h3 className="text-white/80 text-sm md:text-base font-medium group-hover:text-lime-400 transition-colors">
-                  {thumbnail.title}
-                </h3>
-
-                <span className="text-white/30 font-mono text-xs">
-                  {String(thumbnail.id).padStart(2, "0")}
-                </span>
-
-              </div>
-
-            </button>
-          ))}
-
-        </div>
+          </div>
+        )}
 
       </div>
 
-      {/* Full-size image preview */}
+      {/* Full Screen Image Preview */}
       {selectedImage && (
         <div
           className="fixed inset-0 z-[100] bg-black/95 backdrop-blur-md flex items-center justify-center p-4 md:p-8"
@@ -196,6 +221,7 @@ const ThumbnailShowcase = () => {
             onClick={(event) => event.stopPropagation()}
           >
 
+            {/* Preview Header */}
             <div className="flex justify-between items-center mb-4">
 
               <div>
@@ -218,6 +244,7 @@ const ThumbnailShowcase = () => {
 
             </div>
 
+            {/* Full Image */}
             <img
               src={selectedImage.image}
               alt={selectedImage.title}
@@ -225,7 +252,7 @@ const ThumbnailShowcase = () => {
             />
 
             <p className="text-white/30 text-[10px] font-mono tracking-widest mt-4">
-              THUMBNAIL DESIGN / {String(selectedImage.id).padStart(2, "0")}
+              THUMBNAIL DESIGN / {selectedImage.category.toUpperCase()}
             </p>
 
           </div>
