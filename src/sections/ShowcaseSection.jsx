@@ -23,8 +23,14 @@ const videoFiles = import.meta.glob(
     eager: true,
     query: "?url",
     import: "default",
-  }
+  },
 );
+
+const posterFiles = import.meta.glob("/src/assets/portfolio/**/*.webp", {
+  eager: true,
+  query: "?url",
+  import: "default",
+});
 
 const categories = [
   "ALL",
@@ -92,6 +98,7 @@ const projects = Object.entries(videoFiles)
     const folderName = parts[parts.length - 2].toLowerCase();
     const filename = parts[parts.length - 1];
     const category = folderCategoryMap[folderName];
+    const posterPath = cleanPath.replace(/\.(mp4|webm)$/i, ".webp");
 
     if (!category) return null;
 
@@ -100,7 +107,7 @@ const projects = Object.entries(videoFiles)
       title: formatTitle(filename),
       category,
       video: videoUrl,
-      image: "",
+      image: posterFiles[posterPath] || "",
       duration: "",
       type: filename.toLowerCase().endsWith(".webm") ? "WEBM" : "MP4",
     };
@@ -113,99 +120,47 @@ const projects = Object.entries(videoFiles)
     if (b.category === "UGC" && a.category !== "UGC") return 1;
 
     return (
-      a.category.localeCompare(b.category) ||
-      a.title.localeCompare(b.title)
+      a.category.localeCompare(b.category) || a.title.localeCompare(b.title)
     );
   })
 
   .map((project, index) => ({ ...project, id: index + 1 }));
 
 // Generate thumbnails from actual video files.
-const VideoThumbnail = ({ project, accent, onDuration }) => {
-  const videoRef = useRef(null);
-  const [thumbnail, setThumbnail] = useState("");
+
+const VideoThumbnail = ({ project, accent }) => {
   const [failed, setFailed] = useState(false);
 
-  const captureFrame = () => {
-    const video = videoRef.current;
-
-    if (!video || !video.videoWidth || !video.videoHeight) return;
-
-    try {
-      const canvas = document.createElement("canvas");
-
-      canvas.width = video.videoWidth;
-      canvas.height = video.videoHeight;
-
-      const context = canvas.getContext("2d");
-
-      context.drawImage(video, 0, 0, canvas.width, canvas.height);
-
-      setThumbnail(canvas.toDataURL("image/jpeg", 0.78));
-    } catch {
-      setFailed(true);
-    }
-  };
-
-  const handleMetadata = () => {
-    const video = videoRef.current;
-
-    if (!video) return;
-
-    onDuration(project.id, formatDuration(video.duration));
-
-    const seekTo = Math.min(0.7, Math.max(0, video.duration / 4));
-
-    if (seekTo === 0) {
-      captureFrame();
-    } else {
-      video.currentTime = seekTo;
-    }
-  };
-
-  return (
-    <>
-      <video
-        ref={videoRef}
-        src={project.video}
-        muted
-        playsInline
-        preload="metadata"
-        onLoadedMetadata={handleMetadata}
-        onSeeked={captureFrame}
-        onError={() => setFailed(true)}
-        className="absolute w-px h-px opacity-0 pointer-events-none"
-        aria-hidden="true"
-        tabIndex={-1}
-      />
-
-      {thumbnail ? (
-        <img
-          src={thumbnail}
-          alt={project.title}
-          loading="lazy"
-          className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
-        />
-      ) : (
-        <div
-          className="absolute inset-0 flex items-center justify-center"
-          style={{
-            background: `radial-gradient(circle at 50% 40%, ${accent}30, transparent 58%), #191919`,
-          }}
-        >
-          <span className="text-white/35 text-xs font-mono tracking-widest">
-            {failed ? "PREVIEW UNAVAILABLE" : "LOADING PREVIEW"}
-          </span>
-        </div>
-      )}
-    </>
+  return project.image && !failed ? (
+    <img
+      src={project.image}
+      alt={project.title}
+      loading="lazy"
+      decoding="async"
+      width="800"
+      height="450"
+      onError={() => setFailed(true)}
+      className="absolute inset-0 w-full h-full object-cover transition-transform duration-700 group-hover:scale-105"
+    />
+  ) : (
+    <div
+      className="absolute inset-0 flex items-center justify-center"
+      style={{
+        background: `radial-gradient(circle at 50% 40%, ${accent}30, transparent 58%), #191919`,
+      }}
+    >
+      <span className="text-white/35 text-xs font-mono tracking-widest">
+        PREVIEW UNAVAILABLE
+      </span>
+    </div>
   );
 };
+
+
 
 const ShowcaseSection = () => {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [selectedProject, setSelectedProject] = useState(null);
-  const [durations, setDurations] = useState({});
   const sectionRef = useRef(null);
 
   const filteredProjects = useMemo(
@@ -213,18 +168,11 @@ const ShowcaseSection = () => {
       activeCategory === "ALL"
         ? projects
         : projects.filter((project) => project.category === activeCategory),
-    [activeCategory]
+    [activeCategory],
   );
 
   const activeTheme = categoryThemes[activeCategory] || categoryThemes.ALL;
 
-  const updateDuration = (id, duration) => {
-    if (!duration) return;
-
-    setDurations((current) =>
-      current[id] === duration ? current : { ...current, [id]: duration }
-    );
-  };
 
   useEffect(() => {
     const handleKeyDown = (event) => {
@@ -258,7 +206,7 @@ const ShowcaseSection = () => {
             trigger: sectionRef.current,
             start: "top 85%",
           },
-        }
+        },
       );
 
       gsap.fromTo(
@@ -270,10 +218,10 @@ const ShowcaseSection = () => {
           duration: 0.5,
           stagger: 0.08,
           ease: "power3.out",
-        }
+        },
       );
     },
-    { scope: sectionRef, dependencies: [activeCategory] }
+    { scope: sectionRef, dependencies: [activeCategory] },
   );
 
   return (
@@ -283,7 +231,6 @@ const ShowcaseSection = () => {
       className="w-full px-5 md:px-10 lg:px-16 py-16 md:py-24"
     >
       <div className="max-w-[1400px] mx-auto">
-
         {/* Heading */}
         <div className="showcase-heading flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
           <div>
@@ -341,8 +288,7 @@ const ShowcaseSection = () => {
                   if (!isActive) {
                     event.currentTarget.style.borderColor =
                       "rgba(255,255,255,0.10)";
-                    event.currentTarget.style.color =
-                      "rgba(255,255,255,0.50)";
+                    event.currentTarget.style.color = "rgba(255,255,255,0.50)";
                   }
                 }}
               >
@@ -367,11 +313,9 @@ const ShowcaseSection = () => {
                   onClick={() => setSelectedProject(project)}
                 >
                   <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#191919]">
-
                     <VideoThumbnail
                       project={project}
                       accent={accent}
-                      onDuration={updateDuration}
                     />
 
                     <div className="absolute inset-0 bg-black/15 group-hover:bg-black/40 transition-all duration-300" />
@@ -381,7 +325,7 @@ const ShowcaseSection = () => {
                     </span>
 
                     <span className="absolute bottom-3 right-3 bg-black/70 text-white text-[10px] font-mono px-2.5 py-1.5 rounded-md">
-                      {durations[project.id] || "VIDEO"}
+                      VIDEO
                     </span>
 
                     <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
@@ -431,7 +375,8 @@ const ShowcaseSection = () => {
             </p>
 
             <p className="text-white/30 text-xs mt-2">
-              Add video files to the matching folder inside src/assets/portfolio/.
+              Add video files to the matching folder inside
+              src/assets/portfolio/.
             </p>
           </div>
         )}
@@ -483,6 +428,8 @@ const ShowcaseSection = () => {
                 playsInline
                 preload="none"
                 className="w-full h-full"
+                poster={selectedProject.image || undefined}
+
               >
                 Your browser does not support video playback.
               </video>
