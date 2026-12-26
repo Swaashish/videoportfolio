@@ -1,3 +1,4 @@
+
 import { useEffect, useMemo, useRef, useState } from "react";
 import { gsap } from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
@@ -23,14 +24,17 @@ const videoFiles = import.meta.glob(
     eager: true,
     query: "?url",
     import: "default",
-  },
+  }
 );
 
-const posterFiles = import.meta.glob("/src/assets/portfolio/**/*.webp", {
-  eager: true,
-  query: "?url",
-  import: "default",
-});
+const posterFiles = import.meta.glob(
+  "/src/assets/portfolio/**/*.webp",
+  {
+    eager: true,
+    query: "?url",
+    import: "default",
+  }
+);
 
 const categories = [
   "ALL",
@@ -81,13 +85,20 @@ const formatTitle = (filename) =>
     .trim()
     .replace(/\b\w/g, (letter) => letter.toUpperCase());
 
-const formatDuration = (seconds) => {
-  if (!Number.isFinite(seconds) || seconds <= 0) return "";
+/*
+  RESPONSIVE GRID
+  Desktop: 3 columns
+  Tablet: 2 columns
+  Mobile: 1 column
+*/
 
-  const mins = Math.floor(seconds / 60);
-  const secs = Math.floor(seconds % 60);
+const getGridColumnCount = () => {
+  if (typeof window === "undefined") return 3;
 
-  return `${mins}:${String(secs).padStart(2, "0")}`;
+  if (window.matchMedia("(min-width: 1024px)").matches) return 3;
+  if (window.matchMedia("(min-width: 640px)").matches) return 2;
+
+  return 1;
 };
 
 // Automatically discover and organize videos.
@@ -98,7 +109,11 @@ const projects = Object.entries(videoFiles)
     const folderName = parts[parts.length - 2].toLowerCase();
     const filename = parts[parts.length - 1];
     const category = folderCategoryMap[folderName];
-    const posterPath = cleanPath.replace(/\.(mp4|webm)$/i, ".webp");
+
+    const posterPath = cleanPath.replace(
+      /\.(mp4|webm)$/i,
+      ".webp"
+    );
 
     if (!category) return null;
 
@@ -109,7 +124,9 @@ const projects = Object.entries(videoFiles)
       video: videoUrl,
       image: posterFiles[posterPath] || "",
       duration: "",
-      type: filename.toLowerCase().endsWith(".webm") ? "WEBM" : "MP4",
+      type: filename.toLowerCase().endsWith(".webm")
+        ? "WEBM"
+        : "MP4",
     };
   })
   .filter(Boolean)
@@ -120,14 +137,17 @@ const projects = Object.entries(videoFiles)
     if (b.category === "UGC" && a.category !== "UGC") return 1;
 
     return (
-      a.category.localeCompare(b.category) || a.title.localeCompare(b.title)
+      a.category.localeCompare(b.category) ||
+      a.title.localeCompare(b.title)
     );
   })
 
-  .map((project, index) => ({ ...project, id: index + 1 }));
+  .map((project, index) => ({
+    ...project,
+    id: index + 1,
+  }));
 
-// Generate thumbnails from actual video files.
-
+// Lightweight static video thumbnails.
 const VideoThumbnail = ({ project, accent }) => {
   const [failed, setFailed] = useState(false);
 
@@ -156,34 +176,91 @@ const VideoThumbnail = ({ project, accent }) => {
   );
 };
 
-
-
 const ShowcaseSection = () => {
   const [activeCategory, setActiveCategory] = useState("ALL");
   const [selectedProject, setSelectedProject] = useState(null);
-  const sectionRef = useRef(null);
 
+  // View More functionality.
+  const [showAllProjects, setShowAllProjects] = useState(false);
+
+  // Responsive grid columns.
+  const [gridColumns, setGridColumns] = useState(getGridColumnCount);
+
+  const sectionRef = useRef(null);
+  const gridRef = useRef(null);
+  const previousShowAll = useRef(false);
+
+  // Filter projects by selected category.
   const filteredProjects = useMemo(
     () =>
       activeCategory === "ALL"
         ? projects
-        : projects.filter((project) => project.category === activeCategory),
-    [activeCategory],
+        : projects.filter(
+            (project) => project.category === activeCategory
+          ),
+    [activeCategory]
   );
 
-  const activeTheme = categoryThemes[activeCategory] || categoryThemes.ALL;
+  useEffect(() => {
+  // Scroll back to the gallery only when collapsing it.
+  if (previousShowAll.current && !showAllProjects) {
+    requestAnimationFrame(() => {
+      gridRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    });
+  }
 
+  previousShowAll.current = showAllProjects;
+}, [showAllProjects]);
 
+  // Always show 3 rows initially.
+  const initialProjectLimit = gridColumns * 3;
+
+  // Display either the initial projects or all projects.
+  const visibleProjects = showAllProjects
+    ? filteredProjects
+    : filteredProjects.slice(0, initialProjectLimit);
+
+  const activeTheme =
+    categoryThemes[activeCategory] || categoryThemes.ALL;
+
+  // Detect responsive grid changes.
+  useEffect(() => {
+    const handleResize = () => {
+      setGridColumns(getGridColumnCount());
+    };
+
+    window.addEventListener("resize", handleResize);
+
+    return () => {
+      window.removeEventListener("resize", handleResize);
+    };
+  }, []);
+
+  // Reset expanded gallery when category changes.
+  const handleCategoryChange = (category) => {
+    setActiveCategory(category);
+    setShowAllProjects(false);
+  };
+
+  // Close modal using Escape.
   useEffect(() => {
     const handleKeyDown = (event) => {
-      if (event.key === "Escape") setSelectedProject(null);
+      if (event.key === "Escape") {
+        setSelectedProject(null);
+      }
     };
 
     window.addEventListener("keydown", handleKeyDown);
 
-    return () => window.removeEventListener("keydown", handleKeyDown);
+    return () => {
+      window.removeEventListener("keydown", handleKeyDown);
+    };
   }, []);
 
+  // Prevent background scrolling when modal is open.
   useEffect(() => {
     document.body.style.overflow = selectedProject ? "hidden" : "";
 
@@ -192,6 +269,7 @@ const ShowcaseSection = () => {
     };
   }, [selectedProject]);
 
+  // GSAP animations.
   useGSAP(
     () => {
       gsap.fromTo(
@@ -206,7 +284,7 @@ const ShowcaseSection = () => {
             trigger: sectionRef.current,
             start: "top 85%",
           },
-        },
+        }
       );
 
       gsap.fromTo(
@@ -218,10 +296,18 @@ const ShowcaseSection = () => {
           duration: 0.5,
           stagger: 0.08,
           ease: "power3.out",
-        },
+        }
       );
     },
-    { scope: sectionRef, dependencies: [activeCategory] },
+    {
+      scope: sectionRef,
+      dependencies: [
+        activeCategory,
+        showAllProjects,
+        gridColumns,
+      ],
+      revertOnUpdate: true,
+    }
   );
 
   return (
@@ -231,6 +317,7 @@ const ShowcaseSection = () => {
       className="w-full px-5 md:px-10 lg:px-16 py-16 md:py-24"
     >
       <div className="max-w-[1400px] mx-auto">
+
         {/* Heading */}
         <div className="showcase-heading flex flex-col md:flex-row md:items-end justify-between gap-4 mb-9">
           <div>
@@ -257,13 +344,16 @@ const ShowcaseSection = () => {
         {/* Category Filters */}
         <div className="flex flex-wrap gap-2 mb-8">
           {categories.map((category) => {
-            const theme = categoryThemes[category] || categoryThemes.ALL;
+            const theme =
+              categoryThemes[category] || categoryThemes.ALL;
+
             const isActive = activeCategory === category;
 
             return (
               <button
                 key={category}
-                onClick={() => setActiveCategory(category)}
+                type="button"
+                onClick={() => handleCategoryChange(category)}
                 className="px-4 py-2 rounded-full border text-[10px] md:text-xs font-mono tracking-wider transition-all duration-300"
                 style={
                   isActive
@@ -288,7 +378,9 @@ const ShowcaseSection = () => {
                   if (!isActive) {
                     event.currentTarget.style.borderColor =
                       "rgba(255,255,255,0.10)";
-                    event.currentTarget.style.color = "rgba(255,255,255,0.50)";
+
+                    event.currentTarget.style.color =
+                      "rgba(255,255,255,0.50)";
                   }
                 }}
               >
@@ -300,74 +392,120 @@ const ShowcaseSection = () => {
 
         {/* Video Grid */}
         {filteredProjects.length > 0 ? (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-9">
-            {filteredProjects.map((project) => {
-              const accent =
-                categoryThemes[project.category]?.accent ||
-                categoryThemes.ALL.accent;
+          <>
+            <div
+              id="showcase-video-grid"
+              ref={gridRef}
+              className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-9"
+            >
+              {visibleProjects.map((project) => {
+                const accent =
+                  categoryThemes[project.category]?.accent ||
+                  categoryThemes.ALL.accent;
 
-              return (
-                <div
-                  key={project.id}
-                  className="video-card group cursor-pointer"
-                  onClick={() => setSelectedProject(project)}
-                >
-                  <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#191919]">
-                    <VideoThumbnail
-                      project={project}
-                      accent={accent}
-                    />
+                return (
+                  <div
+                    key={project.id}
+                    className="video-card group cursor-pointer"
+                    onClick={() => setSelectedProject(project)}
+                  >
+                    <div className="relative aspect-video overflow-hidden rounded-xl border border-white/10 bg-[#191919]">
+                      <VideoThumbnail
+                        project={project}
+                        accent={accent}
+                      />
 
-                    <div className="absolute inset-0 bg-black/15 group-hover:bg-black/40 transition-all duration-300" />
+                      <div className="absolute inset-0 bg-black/15 group-hover:bg-black/40 transition-all duration-300" />
 
-                    <span className="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-white text-[9px] font-mono tracking-wider px-2.5 py-1.5 rounded-md">
-                      {project.type}
-                    </span>
+                      <span className="absolute top-3 left-3 bg-black/70 backdrop-blur-md text-white text-[9px] font-mono tracking-wider px-2.5 py-1.5 rounded-md">
+                        {project.type}
+                      </span>
 
-                    <span className="absolute bottom-3 right-3 bg-black/70 text-white text-[10px] font-mono px-2.5 py-1.5 rounded-md">
-                      VIDEO
-                    </span>
+                      <span className="absolute bottom-3 right-3 bg-black/70 text-white text-[10px] font-mono px-2.5 py-1.5 rounded-md">
+                        VIDEO
+                      </span>
 
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
-                      <div
-                        className="w-12 h-12 rounded-full text-black flex items-center justify-center text-lg shadow-xl scale-90 group-hover:scale-100 transition-transform duration-300"
-                        style={{ backgroundColor: accent }}
-                      >
-                        ▶
+                      <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300">
+                        <div
+                          className="w-12 h-12 rounded-full text-black flex items-center justify-center text-lg shadow-xl scale-90 group-hover:scale-100 transition-transform duration-300"
+                          style={{ backgroundColor: accent }}
+                        >
+                          ▶
+                        </div>
                       </div>
                     </div>
-                  </div>
 
-                  <div className="flex justify-between items-start gap-3 mt-3">
-                    <div>
-                      <p
-                        className="text-[9px] font-mono tracking-[0.15em] mb-1.5"
-                        style={{ color: accent }}
-                      >
-                        {project.category}
-                      </p>
+                    <div className="flex justify-between items-start gap-3 mt-3">
+                      <div>
+                        <p
+                          className="text-[9px] font-mono tracking-[0.15em] mb-1.5"
+                          style={{ color: accent }}
+                        >
+                          {project.category}
+                        </p>
 
-                      <h3
-                        className="text-white text-sm md:text-base font-semibold transition-colors"
-                        onMouseEnter={(event) => {
-                          event.currentTarget.style.color = accent;
-                        }}
-                        onMouseLeave={(event) => {
-                          event.currentTarget.style.color = "#ffffff";
-                        }}
-                      >
-                        {project.title}
-                      </h3>
+                        <h3
+                          className="text-white text-sm md:text-base font-semibold transition-colors"
+                          onMouseEnter={(event) => {
+                            event.currentTarget.style.color = accent;
+                          }}
+                          onMouseLeave={(event) => {
+                            event.currentTarget.style.color = "#ffffff";
+                          }}
+                        >
+                          {project.title}
+                        </h3>
+                      </div>
+
+                      <span className="text-white/30 text-base group-hover:-translate-y-1 group-hover:translate-x-1 transition-all">
+                        ↗
+                      </span>
                     </div>
-
-                    <span className="text-white/30 text-base group-hover:-translate-y-1 group-hover:translate-x-1 transition-all">
-                      ↗
-                    </span>
                   </div>
-                </div>
-              );
-            })}
-          </div>
+                );
+              })}
+            </div>
+
+            {/* View More / View Less */}
+            {filteredProjects.length > initialProjectLimit && (
+              <div className="flex justify-center mt-12">
+                <button
+                  type="button"
+                  onClick={() =>
+                    setShowAllProjects((previous) => !previous)
+                  }
+                  aria-expanded={showAllProjects}
+                  aria-controls="showcase-video-grid"
+                  className="group inline-flex items-center gap-3 rounded-full border px-7 py-3.5 text-xs font-mono tracking-[0.2em] transition-all duration-300 hover:bg-white/5"
+                  style={{
+                    borderColor: activeTheme.accent,
+                    color: activeTheme.accent,
+                  }}
+                >
+                  <span>
+                    {showAllProjects ? "VIEW LESS" : "VIEW MORE"}
+                  </span>
+
+                  <svg
+                    className={`w-4 h-4 transition-transform duration-300 ${
+                      showAllProjects
+                        ? "rotate-180"
+                        : "group-hover:translate-y-1"
+                    }`}
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    aria-hidden="true"
+                  >
+                    <path d="M12 5v14M5 12l7 7 7-7" />
+                  </svg>
+                </button>
+              </div>
+            )}
+          </>
         ) : (
           <div className="border border-white/10 rounded-xl py-16 text-center">
             <p className="text-white/60 text-sm">
@@ -411,6 +549,7 @@ const ShowcaseSection = () => {
               </div>
 
               <button
+                type="button"
                 onClick={() => setSelectedProject(null)}
                 className="text-white/60 hover:text-white text-3xl transition-colors"
                 aria-label="Close video"
@@ -423,20 +562,20 @@ const ShowcaseSection = () => {
               <video
                 key={selectedProject.video}
                 src={selectedProject.video}
+                poster={selectedProject.image || undefined}
                 controls
                 autoPlay
                 playsInline
                 preload="none"
                 className="w-full h-full"
-                poster={selectedProject.image || undefined}
-
               >
                 Your browser does not support video playback.
               </video>
             </div>
 
             <p className="text-white/30 text-xs mt-4 font-mono tracking-wider">
-              VIDEO PORTFOLIO / {String(selectedProject.id).padStart(2, "0")}
+              VIDEO PORTFOLIO /{" "}
+              {String(selectedProject.id).padStart(2, "0")}
             </p>
           </div>
         </div>
