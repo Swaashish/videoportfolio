@@ -1,34 +1,14 @@
-
-import { useEffect, useState, lazy, Suspense } from "react";
+import { lazy, Suspense } from "react";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 
 import Button from "../components/Button";
 
-// Load the 3D component only when needed.
 const HeroExperience = lazy(
   () => import("../components/models/hero_models/HeroExperience")
 );
 
 const Hero = () => {
-  const [show3D, setShow3D] = useState(() =>
-    window.matchMedia("(min-width: 768px)").matches
-  );
-
-  useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 768px)");
-
-    const handleResize = () => {
-      setShow3D(mediaQuery.matches);
-    };
-
-    mediaQuery.addEventListener("change", handleResize);
-
-    return () => {
-      mediaQuery.removeEventListener("change", handleResize);
-    };
-  }, []);
-
   useGSAP(() => {
     gsap.fromTo(
       ".hero-text h1",
@@ -84,15 +64,14 @@ const Hero = () => {
           </div>
         </header>
 
-        {show3D && (
-          <figure>
-            <div className="hero-3d-layout">
-              <Suspense fallback={null}>
-                <HeroExperience />
-              </Suspense>
-            </div>
-          </figure>
-        )}
+        {/* 3D component hidden on mobile */}
+        <figure className="hidden md:block">
+          <div className="hero-3d-layout">
+            <Suspense fallback={null}>
+              <HeroExperience />
+            </Suspense>
+          </div>
+        </figure>
       </div>
     </section>
   );
